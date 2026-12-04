@@ -32,6 +32,7 @@ Thumbs.db
 .vscode/
 .idea/
 
-# 临时文件
+# 临时文件与打包产物
 *.tmp
 *.bak
+*.tgz
