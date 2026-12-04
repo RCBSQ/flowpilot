@@ -39,7 +39,7 @@ def _bool_env(name, default):
     return raw in {"1", "true", "yes", "on", "y"}
 
 
-WHITELIST = _split_env("WHITELIST", "文件传输助手")
+WHITELIST = _split_env("WHITELIST", "")
 POLL_SECONDS = _int_env("POLL_SECONDS", 5)
 LOOKBACK_HOURS = _float_env("LOOKBACK_HOURS", 24.0)
 DB_DIR = os.getenv("DB_DIR", "").strip() or None
@@ -85,9 +85,6 @@ NOTIFY_ENABLED = _bool_env("NOTIFY_ENABLED", True)
 NOTIFY_SKIP_EMPTY = _bool_env("NOTIFY_SKIP_EMPTY", True)
 NOTIFY_MAX_ITEMS = _int_env("NOTIFY_MAX_ITEMS", 50)
 CONFIRM_EXPIRES_HOURS = _int_env("CONFIRM_EXPIRES_HOURS", 24)
-NOTIFY_VERIFY_SECONDS = _int_env("NOTIFY_VERIFY_SECONDS", 15)
-PENDING_NOTIFY_FILE = DATA_DIR / "pending_notify.json"
-NOTIFY_AUDIT_FILE = DATA_DIR / "notify_audit.jsonl"
 TODO_DIR = DATA_DIR / "todo"
 
 TODO_STORE_FILE = DATA_DIR / "todos.json"
@@ -99,7 +96,6 @@ COMMAND_AUDIT_FILE = DATA_DIR / "command_audit.jsonl"
 TRACKED_CHATS_FILE = DATA_DIR / "tracked_chats.json"
 TRACK_AUDIT_FILE = DATA_DIR / "track_audit.jsonl"
 
-INTERACTION_CHANNEL = os.getenv("INTERACTION_CHANNEL", "wechat").strip().lower()
 QQ_APPID = os.getenv("QQ_APPID", "").strip()
 QQ_SECRET = os.getenv("QQ_SECRET", "").strip()
 QQ_OWNER_OPENID = os.getenv("QQ_OWNER_OPENID", "").strip()
@@ -120,7 +116,6 @@ CONTROL_API_ENABLED = _bool_env("CONTROL_API_ENABLED", True)
 CONTROL_API_PORT = _int_env("CONTROL_API_PORT", 8765)
 CONTROL_TOKEN_FILE = DATA_DIR / "control_token"
 CONTROL_UI_FILE = BASE_DIR / "control_ui.html"
-OUTBOX_FILE = DATA_DIR / "outbox.json"
 DO_DIR = DATA_DIR / "do"
 COMMAND_MAX_ROUNDS = _int_env("COMMAND_MAX_ROUNDS", 5)
 COMMAND_TIMEOUT_SECONDS = _int_env("COMMAND_TIMEOUT_SECONDS", 120)

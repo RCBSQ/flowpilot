@@ -12,7 +12,6 @@ import summary_settings
 import tracking
 from archiver import ArchiveWorker
 from commands import CommandWorker
-from notifier import Notifier
 from summary_worker import SummaryScheduler
 from todos import TodoStore
 from tracking import ChatManager
@@ -116,11 +115,10 @@ def summary_usernames(reader):
 
 
 def cmd_watch(reader, state):
-    channel = config.INTERACTION_CHANNEL
     summary_settings.apply_persisted()
-    print("开始后台服务（交互通道：%s；会话：%s），每 %d 秒轮询；"
+    print("开始后台服务（交互通道：QQ；会话：%s），每 %d 秒轮询；"
           "摘要安静 %d 秒后触发，最短间隔 %d 分钟。"
-          % (channel, ", ".join(c.name for c in reader.snapshot_chats()),
+          % (", ".join(c.name for c in reader.snapshot_chats()),
              config.POLL_SECONDS, config.SUMMARY_DEBOUNCE_SECONDS,
              config.SUMMARY_MIN_INTERVAL_MINUTES),
           flush=True)
@@ -133,45 +131,29 @@ def cmd_watch(reader, state):
     todo_store = TodoStore()
     chat_manager = ChatManager(reader, archiver)
 
-    wechat_notifier = None
-    qq_channel = None
-    qq_notifier = None
-    if channel == "qq":
-        from qq_channel import QQChannel
-        from qq_notifier import QQNotifier
+    from qq_channel import QQChannel
+    from qq_notifier import QQNotifier
 
-        if not config.QQ_APPID or not config.QQ_SECRET:
-            print("警告：QQ_APPID/QQ_SECRET 未配置，QQ 交互不可用。",
-                  file=sys.stderr)
-        qq_channel = QQChannel()
-        qq_notifier = QQNotifier(qq_channel, todo_store)
-        command_worker = CommandWorker(
-            qq_notifier, todo_store, chat_manager,
-            channel="qq",
-            state_file=config.QQ_COMMAND_STATE_FILE,
-            inbox_file=config.QQ_INBOX_FILE,
-            ignore_outbox=True,
-        )
+    if not config.QQ_APPID or not config.QQ_SECRET:
+        print("警告：QQ_APPID/QQ_SECRET 未配置，QQ 交互不可用。",
+              file=sys.stderr)
+    qq_channel = QQChannel()
+    qq_notifier = QQNotifier(qq_channel, todo_store)
+    command_worker = CommandWorker(
+        qq_notifier, todo_store, chat_manager,
+        state_file=config.QQ_COMMAND_STATE_FILE,
+        inbox_file=config.QQ_INBOX_FILE,
+    )
 
-        def on_qq(record):
-            qq_notifier.handle_message(record)
-            command_worker.submit([record])
+    def on_qq(record):
+        qq_notifier.handle_message(record)
+        command_worker.submit([record])
 
-        qq_channel.set_on_message(on_qq)
-        qq_notifier.start()
-        command_worker.start()
-        qq_channel.start()
-        scheduler_notifier = qq_notifier
-    else:
-        wechat_notifier = Notifier(todo_store)
-        wechat_notifier.start()
-        command_worker = CommandWorker(
-            wechat_notifier, todo_store, chat_manager)
-        command_worker.start()
-        if not any(c.username == "filehelper" for c in reader.snapshot_chats()):
-            print("警告：文件传输助手不在白名单，摘要无法发送。",
-                  file=sys.stderr)
-        scheduler_notifier = wechat_notifier
+    qq_channel.set_on_message(on_qq)
+    qq_notifier.start()
+    command_worker.start()
+    qq_channel.start()
+    scheduler_notifier = qq_notifier
 
     scheduler = SummaryScheduler(archiver, scheduler_notifier)
     scheduler.start()
@@ -206,14 +188,6 @@ def cmd_watch(reader, state):
                 archiver.set_monitored(groups)
                 if added:
                     log.info("新增 %d 条消息", len(added))
-                    if wechat_notifier is not None:
-                        filehelper_added = [
-                            r for r in added
-                            if r.get("username") == "filehelper"
-                        ]
-                        if filehelper_added:
-                            wechat_notifier.handle_messages(filehelper_added)
-                            command_worker.submit(filehelper_added)
                     group_added = [
                         r for r in added if r.get("username") in groups
                     ]
@@ -245,21 +219,13 @@ def cmd_watch(reader, state):
             control_server.join(timeout=3)
         scheduler.stop()
         command_worker.stop()
-        if wechat_notifier is not None:
-            wechat_notifier.stop()
-        if qq_notifier is not None:
-            qq_notifier.stop()
-        if qq_channel is not None:
-            qq_channel.stop()
+        qq_notifier.stop()
+        qq_channel.stop()
         archiver.stop()
         scheduler.join(timeout=5)
         command_worker.join(timeout=5)
-        if wechat_notifier is not None:
-            wechat_notifier.join(timeout=5)
-        if qq_notifier is not None:
-            qq_notifier.join(timeout=5)
-        if qq_channel is not None:
-            qq_channel.join(timeout=5)
+        qq_notifier.join(timeout=5)
+        qq_channel.join(timeout=5)
         archiver.join(timeout=5)
 
 

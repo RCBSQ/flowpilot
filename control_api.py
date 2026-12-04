@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlparse
 
 import commands
 import config
+import digest_format
 import digest_pending
 import summary_settings
 import tracking
@@ -251,9 +252,7 @@ def _missing_info():
     path = Path(config.ARCHIVE_MISSING_FILE)
     if path.exists():
         text = path.read_text(encoding="utf-8")
-    import notifier
-
-    manifest = notifier.load_manifest().get("items", {})
+    manifest = digest_format.load_manifest().get("items", {})
     counts = {"archived": 0, "missing": 0, "error": 0, "other": 0}
     for entry in manifest.values():
         status = entry.get("status")
@@ -333,7 +332,7 @@ def _health(ctx):
         pending_count = len(pending.get("items") or [])
     return {
         "uptime_seconds": int(time.time() - ctx.started_at),
-        "channel": config.INTERACTION_CHANNEL,
+        "channel": "qq",
         "qq_connected": qq_connected,
         "todos": ctx.todo_store.stats(),
         "tracked": len(ctx.chat_manager.list_tracked().get("items", [])),

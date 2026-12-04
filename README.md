@@ -7,7 +7,7 @@
 - 官方 QQ 机器人负责交互、摘要确认、待办管理与追踪
 - DSH 插件提供悬浮控制面板、13 个原生工具，并自动管理 Python 服务
 
-> 微信只读：不会通过微信 UI 发消息，也不会覆盖剪贴板或抢占前台。
+> 微信只读：只用来读取群消息/附件；不会通过微信 UI 发消息，也不会覆盖剪贴板或抢占前台。所有对话、命令与确认只走 QQ 机器人。
 
 ## 前置条件
 
@@ -66,11 +66,10 @@ copy .env.example .env
 
 ```ini
 DEEPSEEK_API_KEY=...
-INTERACTION_CHANNEL=qq
 QQ_APPID=...
 QQ_SECRET=...
 QQ_OWNER_OPENID=...
-WHITELIST=文件传输助手,你的群名
+WHITELIST=你的群名,你的联系人
 ```
 
 构建并安装插件：
@@ -131,10 +130,9 @@ dsh plugin --profile headless add C:\path\to\dsh-plugin-wechat-control-0.2.0.tgz
 | 变量 | 说明 |
 |---|---|
 | `DEEPSEEK_API_KEY` | DeepSeek key，只放 `.env` |
-| `INTERACTION_CHANNEL` | 固定 `qq` |
-| `QQ_APPID` / `QQ_SECRET` | QQ 机器人凭据 |
+| `QQ_APPID` / `QQ_SECRET` | QQ 机器人凭据（唯一交互通道） |
 | `QQ_OWNER_OPENID` | 主人 openid；可留空，首条私聊自动配对 |
-| `WHITELIST` | 要监听的会话，逗号分隔，必须含 `文件传输助手` |
+| `WHITELIST` | 只读监听的群聊/联系人，逗号分隔；不要填文件传输助手 |
 | `SUMMARY_CHATS` | 可选；留空表示跟随 `WHITELIST` |
 | `SUMMARY_DEBOUNCE_SECONDS` | 摘要安静等待，默认 30 |
 | `SUMMARY_MIN_INTERVAL_MINUTES` | 摘要最小间隔，默认 2 |

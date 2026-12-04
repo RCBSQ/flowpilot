@@ -15,11 +15,8 @@ from openai import OpenAI
 import config
 import locks
 import todos
-from notifier import is_outbound_record
 
 TZ = timezone(timedelta(hours=8))
-TARGET = "filehelper"
-AGENT_PREFIX = "【助手】"
 CONFIRM_RE = re.compile(r"确认[。！!]?")
 ID_RE = re.compile(r"^(T\d+)\b", re.I)
 TEXT_TYPES = {"文本", "文字", "text"}
@@ -36,7 +33,7 @@ HELP_TEXT = """命令：
 /tracked 查看当前追踪的会话
 也可以直接用自然语言提问、修改待办或管理追踪。"""
 
-log = logging.getLogger("wechat_commands")
+log = logging.getLogger("qq_commands")
 
 TOOLS = [
     {"type": "function", "function": {
@@ -184,21 +181,16 @@ def load_messages(path=None):
 
 class CommandWorker(threading.Thread):
     def __init__(self, notifier, todo_store, chat_manager=None,
-                 channel="wechat", state_file=None, inbox_file=None,
-                 persist_state=True, ignore_outbox=None):
-        super().__init__(daemon=True, name="wechat-commands")
+                 state_file=None, inbox_file=None, persist_state=True):
+        super().__init__(daemon=True, name="qq-commands")
         setup_logging()
         self.notifier = notifier
         self.store = todo_store
         self.chat_manager = chat_manager
-        self.channel = channel
-        self.target = "filehelper" if channel == "wechat" else "qq_owner"
+        self.target = "qq_owner"
         self.state_file = Path(state_file or config.COMMAND_STATE_FILE)
         self.inbox_file = Path(inbox_file or config.MESSAGES_FILE)
         self.persist_state = persist_state
-        self.ignore_outbox = (
-            channel == "qq" if ignore_outbox is None else ignore_outbox
-        )
         self.queue = queue.Queue()
         self.stop_event = threading.Event()
         self.state = self._load_state()
@@ -302,12 +294,6 @@ class CommandWorker(threading.Thread):
         if not content:
             self._advance(seq, record.get("key"))
             return
-        if content.startswith(AGENT_PREFIX):
-            self._advance(seq, record.get("key"))
-            return
-        if not self.ignore_outbox and is_outbound_record(record):
-            self._advance(seq, record.get("key"))
-            return
         if content.startswith("/确认") or content.startswith("／确认") \
                 or CONFIRM_RE.fullmatch(content):
             self._advance(seq, record.get("key"))
@@ -323,13 +309,10 @@ class CommandWorker(threading.Thread):
             reply = "处理失败，请稍后重试。"
         append_audit({"event": "command", "text": content[:200]})
         if reply:
-            if self.channel == "qq":
-                self.notifier.send_reply(
-                    _limit(reply),
-                    passive_msg_id=record.get("message_id"),
-                )
-            else:
-                self.notifier.send_reply(_limit(reply))
+            self.notifier.send_reply(
+                _limit(reply),
+                passive_msg_id=record.get("message_id"),
+            )
         self._advance(seq, record.get("key"))
 
     def _handle_command(self, text):
@@ -637,7 +620,7 @@ class CommandWorker(threading.Thread):
             "- 列出待办时每条以 ID 开头，方便后续用 /done、/do 引用。",
             "- 可以用 track_chat/untrack_chat 管理追踪；追踪后自动纳入摘要和归档，"
             "取消追踪只停止监听并保留历史数据。",
-            "- 追踪名称有歧义时必须询问用户，不得猜测；filehelper 不能追踪/取消。",
+            "- 追踪名称有歧义时必须询问用户，不得猜测。",
             "- 只能操作待办与追踪，不要声称发送消息或访问外部系统。",
             "当前未完成待办：",
         ]
@@ -815,7 +798,7 @@ class CommandWorker(threading.Thread):
 
 
 class PrintNotifier:
-    def send_reply(self, text):
+    def send_reply(self, text, passive_msg_id=None):
         print(text)
 
 
@@ -824,7 +807,7 @@ def main(argv=None):
     setup_logging()
     parser = argparse.ArgumentParser(description="待办命令与自然语言")
     parser.add_argument("--simulate", metavar="TEXT",
-                        help="模拟一条来自文件传输助手的消息（会真实修改待办）")
+                        help="模拟一条来自 QQ owner 的消息（会真实修改待办）")
     parser.add_argument("--list", action="store_true", help="打印当前待办")
     args = parser.parse_args(argv)
 
@@ -838,14 +821,15 @@ def main(argv=None):
             print("后台服务正在运行，请先停止服务再模拟。", file=sys.stderr)
             return 3
         worker = CommandWorker(
-            PrintNotifier(), store, persist_state=False, ignore_outbox=True)
+            PrintNotifier(), store, persist_state=False)
         record = {
-            "username": "filehelper",
+            "username": "qq_owner",
             "is_self": True,
             "type": "文本",
             "content": args.simulate,
             "sort_seq": 10 ** 15,
             "key": "simulate",
+            "message_id": "simulate",
         }
         worker._process(record)
         return 0

@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import config
-from notifier import attachment_stats, build_receipt
+from digest_format import attachment_stats, build_receipt
 from todos import origin_key, store_path, write_json_atomic
 
 TZ = timezone(timedelta(hours=8))
