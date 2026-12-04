@@ -1,0 +1,28 @@
+{
+  "name": "dsh-plugin-wechat-control",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DSH overlay panel for the local WeChat work assistant control API",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}

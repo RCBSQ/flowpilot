@@ -1,0 +1,1351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>微信工作助手</title>
+<script>
+  if (window.self !== window.top) {
+    document.documentElement.classList.add("embedded");
+  }
+</script>
+<style>
+:root{
+  --color-apple-black:#000000;
+  --color-apple-grey:#f5f5f7;
+  --color-card-white:#ffffff;
+  --color-system-blue:#0071e3;
+  --color-success-green:#34c759;
+  --color-alert-red:#ff3b30;
+  --color-text:#1d1d1f;
+  --color-muted:#86868b;
+  --color-hairline:#e8e8ed;
+  --color-hairline-soft:#f0f0f2;
+  --color-red-ink:#d70015;
+  --color-green-ink:#248a3d;
+  --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;
+  --text-subheading:24px;
+  --text-body-lg:17px;
+  --text-body:14px;
+  --text-label:12px;
+  --weight-medium:500;
+  --weight-semibold:600;
+  --radius-cards:24px;
+  --radius-inputs:12px;
+  --radius-buttons:999px;
+  --ease:cubic-bezier(.25,.1,.25,1);
+  --duration:500ms;
+  --shadow-card:0 4px 12px rgba(0,0,0,.04);
+  --shadow-card-hover:0 20px 40px rgba(0,0,0,.08);
+  --shadow-blue:0 4px 14px rgba(0,113,227,.30);
+  --shadow-blue-hover:0 6px 20px rgba(0,113,227,.40);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scrollbar-width:thin;
+  scrollbar-color:#c7c7cc transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#c7c7cc;border-radius:999px;
+  border:3px solid transparent;background-clip:content-box}
+html.embedded .shell{padding:0 24px 48px}
+html.embedded header{justify-content:flex-end;padding:20px 4px 16px}
+html.embedded header .brand{display:none}
+body{margin:0;background:var(--color-apple-grey);color:var(--color-text);
+  font-family:var(--font-sans);font-size:var(--text-body);line-height:1.5;
+  -webkit-font-smoothing:antialiased}
+.shell{max-width:1080px;margin:0 auto;padding:32px 24px 64px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+  flex-wrap:wrap;padding:8px 4px 24px}
+h1{margin:0;font-size:40px;line-height:1.15;font-weight:600;letter-spacing:-.015em}
+.subtitle{margin:8px 0 0;color:var(--color-muted);font-size:var(--text-body)}
+#health{display:inline-flex;align-items:center;gap:8px;background:var(--color-card-white);
+  border-radius:var(--radius-buttons);padding:8px 16px;color:var(--color-muted);
+  font-size:var(--text-label);letter-spacing:.01em;line-height:1.4;
+  box-shadow:var(--shadow-card)}
+.status-dot{width:8px;height:8px;border-radius:50%;flex:none;
+  background:var(--color-success-green);transition:background var(--duration) var(--ease)}
+#health.offline .status-dot{background:var(--color-alert-red)}
+nav{display:inline-flex;gap:4px;padding:4px;margin:0 4px 24px;background:#e8e8ed;
+  border-radius:var(--radius-buttons);max-width:100%;overflow-x:auto;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav::-webkit-scrollbar{display:none}
+nav button{background:transparent;color:var(--color-muted);border-radius:var(--radius-buttons);
+  padding:8px 20px;font-size:var(--text-body);font-weight:var(--weight-medium);
+  white-space:nowrap}
+nav button:hover{background:rgba(255,255,255,.55);color:var(--color-text)}
+nav button.active{background:var(--color-card-white);color:var(--color-system-blue);
+  box-shadow:0 1px 4px rgba(0,0,0,.08)}
+main{background:var(--color-card-white);border-radius:var(--radius-cards);
+  padding:32px;min-height:440px;box-shadow:var(--shadow-card)}
+section{display:none}
+section.active{display:block}
+h2{margin:0 0 24px;font-size:var(--text-subheading);line-height:1.3;
+  font-weight:600;letter-spacing:-.01em}
+.summary-settings{display:flex;flex-direction:column;gap:16px;
+  padding:0 0 24px;margin:0 0 24px;
+  border-bottom:1px solid var(--color-hairline-soft)}
+.settings-head h3{margin:0 0 6px;font-size:var(--text-body-lg);
+  font-weight:var(--weight-semibold);letter-spacing:-.01em}
+.hint{margin:0;color:var(--color-muted);font-size:var(--text-label);
+  line-height:1.5}
+.settings-row{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.settings-row label{display:flex;flex-direction:column;gap:8px;
+  font-size:var(--text-label);color:var(--color-muted)}
+.settings-row input{width:150px;margin-top:0}
+.settings-row button{margin-left:auto}
+.section-sub{margin:0 0 16px;font-size:var(--text-body-lg);
+  font-weight:var(--weight-semibold);letter-spacing:-.01em}
+.group-list{display:flex;flex-direction:column;gap:16px}
+.group-block{background:var(--color-apple-grey);border-radius:var(--radius-cards);
+  padding:20px 24px}
+.group-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;
+  margin-bottom:8px}
+.group-title{font-size:var(--text-body-lg);font-weight:var(--weight-semibold);
+  letter-spacing:-.01em}
+.group-head .meta{flex:1;min-width:200px;margin-top:2px}
+.group-head .actions{margin-left:auto}
+.group-block .item{padding:14px 12px;margin:0 -12px;
+  border-bottom:1px solid var(--color-hairline);border-radius:var(--radius-inputs)}
+.group-block .item:last-child{border-bottom-color:transparent}
+.group-block .item:hover{background:var(--color-card-white);
+  border-bottom-color:transparent}
+.group-block .item .title{font-size:var(--text-body)}
+.group-block .group-empty{padding:12px 0;color:var(--color-muted);font-size:var(--text-body)}
+.pending-hint{display:flex;align-items:center;justify-content:space-between;
+  gap:12px;background:rgba(0,113,227,.06);border-radius:var(--radius-inputs);
+  padding:12px 16px;margin:0 0 24px;font-size:var(--text-body)}
+.pending-hint[hidden]{display:none}
+.confirm-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin-bottom:16px}
+.confirm-head .spacer{flex:1}
+.confirm-section{background:var(--color-apple-grey);
+  border-radius:var(--radius-cards);padding:16px 20px;margin-bottom:16px}
+.confirm-section-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.confirm-section-title{font-size:var(--text-body-lg);
+  font-weight:var(--weight-semibold);letter-spacing:-.01em}
+.confirm-section .meta{margin:4px 0 8px}
+.confirm-item{display:flex;align-items:flex-start;gap:12px;padding:14px 12px;
+  margin:0 -12px;border-bottom:1px solid var(--color-hairline);
+  border-radius:var(--radius-inputs);cursor:pointer}
+.confirm-item:last-child{border-bottom-color:transparent}
+.confirm-item:hover{background:rgba(255,255,255,.7)}
+.confirm-item input[type="checkbox"]{width:18px;height:18px;padding:0;
+  margin:2px 0 0;flex:none;border-radius:4px;background:transparent;
+  accent-color:var(--color-system-blue)}
+.confirm-item-body{flex:1;min-width:0}
+.confirm-item-title{font-size:var(--text-body);font-weight:var(--weight-medium);
+  line-height:1.35}
+.confirm-item .meta{margin-top:4px}
+.confirm-actions{display:flex;justify-content:flex-end;margin-top:8px}
+.notice{background:rgba(0,113,227,.06);border-radius:var(--radius-inputs);
+  padding:14px 16px;margin:0 0 16px;white-space:pre-wrap;
+  font-size:var(--text-body);color:var(--color-text)}
+.notice[hidden]{display:none}
+.modal-form label{display:block;font-size:var(--text-label);
+  color:var(--color-muted);margin-bottom:16px}
+.modal-form input,.modal-form select,.modal-form textarea{display:block;
+  width:100%;margin-top:8px}
+.modal-form textarea{min-height:96px}
+.modal-form .meta{margin-bottom:12px}
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.toolbar .spacer{flex:1}
+label{display:block;font-size:var(--text-label);color:var(--color-muted);
+  letter-spacing:.01em;line-height:1.4}
+.toolbar label{display:inline-flex;align-items:center;gap:10px}
+input,select,textarea{font-family:var(--font-sans);font-size:var(--text-body);
+  line-height:1.5;color:var(--color-text);background:var(--color-apple-grey);
+  border:0;border-radius:var(--radius-inputs);padding:12px 16px;
+  max-width:100%;min-width:0;
+  transition:box-shadow var(--duration) var(--ease),background var(--duration) var(--ease)}
+input:focus,select:focus,textarea:focus{outline:none;background:var(--color-card-white);
+  box-shadow:0 0 0 2px var(--color-system-blue)}
+input:disabled,select:disabled,textarea:disabled{opacity:.5;cursor:not-allowed}
+.toolbar select,.toolbar input{display:inline-block;width:auto;margin-top:0}
+#track-query,#msg-chat{flex:1;min-width:240px}
+#msg-hours,#msg-limit{width:72px}
+textarea{width:100%;min-height:96px;resize:vertical}
+::placeholder{color:#a1a1a6}
+button{font-family:var(--font-sans);font-size:var(--text-body);
+  font-weight:var(--weight-medium);line-height:1.2;border:0;
+  border-radius:var(--radius-buttons);padding:10px 18px;cursor:pointer;
+  background:var(--color-apple-grey);color:var(--color-text);
+  transition:background var(--duration) var(--ease),color var(--duration) var(--ease),
+    transform var(--duration) var(--ease),box-shadow var(--duration) var(--ease)}
+button:hover{background:#e8e8ed}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:2px solid var(--color-system-blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+button.primary{background:var(--color-system-blue);color:#fff;font-size:var(--text-body-lg);
+  padding:12px 24px;box-shadow:var(--shadow-blue)}
+button.primary:hover{background:#0077ed;transform:translateY(-2px);
+  box-shadow:var(--shadow-blue-hover)}
+button.primary:active{transform:scale(.96);box-shadow:var(--shadow-blue)}
+button.small{padding:7px 14px;font-size:var(--text-label)}
+button.ai{background:transparent;color:var(--color-system-blue);padding:7px 12px}
+button.ai:hover{background:rgba(0,113,227,.08)}
+button.danger{background:transparent;color:var(--color-alert-red)}
+button.danger:hover{background:rgba(255,59,48,.08)}
+button.danger-fill{background:var(--color-alert-red);color:#fff;
+  box-shadow:0 4px 14px rgba(255,59,48,.25)}
+button.danger-fill:hover{background:#ff453a;transform:translateY(-2px);
+  box-shadow:0 6px 20px rgba(255,59,48,.32)}
+button.danger-fill:active{transform:scale(.96)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:0 0 32px;
+  padding:0 0 32px;border-bottom:1px solid var(--color-hairline-soft)}
+.form .wide{grid-column:1/-1}
+.form label input,.form label select,.form label textarea{display:block;width:100%;margin-top:8px}
+.form-actions{display:flex;gap:12px;flex-wrap:wrap}
+.form[hidden]{display:none}
+.form:not([hidden]){animation:reveal var(--duration) var(--ease)}
+@keyframes reveal{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.list{display:flex;flex-direction:column;gap:0}
+.item{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap;
+  padding:20px 12px;margin:0 -12px;border-bottom:1px solid var(--color-hairline-soft);
+  border-radius:var(--radius-inputs);
+  transition:background var(--duration) var(--ease),border-color var(--duration) var(--ease)}
+.item:last-child{border-bottom-color:transparent}
+.item:hover{background:var(--color-apple-grey);border-bottom-color:transparent}
+.item-main{flex:1;min-width:240px;border-radius:var(--radius-inputs)}
+.item .title{font-size:var(--text-body-lg);font-weight:var(--weight-medium);
+  letter-spacing:-.01em;line-height:1.3;transition:color var(--duration) var(--ease)}
+.meta{color:var(--color-muted);font-size:var(--text-label);line-height:1.4;
+  margin-top:6px;word-break:break-word}
+.actions{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-flex;align-items:center;font-size:var(--text-label);
+  font-weight:400;line-height:1.4;padding:3px 10px;border-radius:var(--radius-buttons);
+  background:var(--color-apple-grey);color:var(--color-muted);margin-left:8px;
+  letter-spacing:.01em;vertical-align:1px}
+.badge.done{background:rgba(52,199,89,.12);color:var(--color-green-ink)}
+.badge.done::before{content:"";width:6px;height:6px;border-radius:50%;
+  background:var(--color-success-green);margin-right:6px}
+.badge.source{background:transparent;border:0;padding:3px 2px;
+  color:var(--color-muted)}
+.badge.danger{background:rgba(255,59,48,.1);color:var(--color-red-ink)}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--color-apple-grey);
+  border-radius:var(--radius-inputs);padding:24px;max-height:480px;
+  overflow:auto;font-family:var(--font-sans);font-size:var(--text-body);
+  line-height:1.55;margin:0}
+.msg{border-bottom:1px solid var(--color-hairline-soft);padding:16px 4px;
+  font-size:var(--text-body)}
+.msg:last-child{border-bottom:0}
+.msg .head{color:var(--color-muted);font-size:var(--text-label);margin-bottom:4px}
+.empty{color:var(--color-muted);padding:48px 16px;text-align:center;
+  font-size:var(--text-body)}
+.item-main.clickable{cursor:pointer}
+.item-main.clickable:hover .title{color:var(--color-system-blue)}
+.item-main.clickable:focus-visible{outline:2px solid var(--color-system-blue);
+  outline-offset:4px}
+.modal-backdrop{position:fixed;inset:0;z-index:2147483100;background:rgba(0,0,0,.28);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  animation:reveal var(--duration) var(--ease)}
+.modal{width:min(720px,94vw);max-height:88vh;background:var(--color-card-white);
+  border-radius:var(--radius-cards);display:flex;flex-direction:column;
+  overflow:hidden;box-shadow:var(--shadow-card-hover)}
+.modal:focus{outline:none}
+.modal-head{display:flex;align-items:center;gap:16px;padding:20px 32px;
+  border-bottom:1px solid var(--color-hairline-soft)}
+.modal-head h3{margin:0;flex:1;font-size:var(--text-body-lg);line-height:1.3;
+  font-weight:var(--weight-semibold);letter-spacing:-.01em}
+.modal-head button{width:32px;height:32px;padding:0;flex:none;
+  background:var(--color-apple-grey);color:var(--color-muted);font-size:14px}
+.modal-head button:hover{background:#e8e8ed;color:var(--color-text)}
+.modal-body{padding:24px 32px;overflow:auto;flex:1}
+.modal-actions{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;
+  padding:8px 32px 24px}
+.modal-actions button{min-width:88px}
+.modal-actions button.primary{font-size:var(--text-body);padding:10px 18px;
+  box-shadow:0 4px 14px rgba(0,113,227,.25)}
+.modal-body textarea{min-height:120px;margin-top:16px}
+.modal.small{width:min(440px,94vw)}
+.detail-grid{display:grid;grid-template-columns:120px 1fr;gap:14px 24px}
+.detail-label{color:var(--color-muted);font-size:var(--text-label);line-height:1.4;
+  letter-spacing:.01em}
+.detail-value{font-size:var(--text-body);word-break:break-word;white-space:pre-wrap}
+.confirm{display:flex;gap:16px;align-items:flex-start}
+.confirm-icon{flex:none;width:36px;height:36px;border-radius:50%;
+  background:rgba(255,59,48,.1);color:var(--color-alert-red);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:var(--weight-semibold);line-height:1}
+.confirm-body{flex:1;min-width:0}
+.confirm-title{font-size:var(--text-body-lg);font-weight:var(--weight-semibold);
+  line-height:1.3;letter-spacing:-.01em;margin-bottom:6px;word-break:break-word}
+.confirm-text{color:var(--color-muted);font-size:var(--text-body);line-height:1.55}
+.ai-note{color:var(--color-muted);font-size:var(--text-label);line-height:1.4;
+  margin-top:8px}
+.ai-note.warn{color:var(--color-text)}
+#banner{display:none;margin:0 4px 16px;padding:14px 18px;
+  border-radius:var(--radius-inputs);background:rgba(255,59,48,.1);
+  color:var(--color-red-ink);font-size:var(--text-body)}
+#banner.show{display:block;animation:reveal var(--duration) var(--ease)}
+@media (max-width:840px){
+  .shell{padding:24px 16px 48px}
+  h1{font-size:var(--text-subheading);letter-spacing:-.01em}
+  main{padding:24px}
+  .modal-head{padding:16px 24px}
+  .modal-body{padding:20px 24px}
+  .modal-actions{padding:8px 24px 20px}
+  .detail-grid{grid-template-columns:96px 1fr}
+}
+@media (max-width:700px){
+  header{align-items:flex-start;flex-direction:column;gap:16px}
+  html.embedded .shell{padding:0 16px 32px}
+  html.embedded header{padding:16px 4px 12px}
+  .form{grid-template-columns:1fr}
+  .item{gap:16px}
+  .actions{width:100%}
+  .toolbar label.filter{width:100%}
+  .toolbar select{flex:1}
+  .settings-row{align-items:stretch}
+  .settings-row label,.settings-row input,.settings-row button{width:100%}
+  .settings-row button{margin-left:0}
+  .group-block{padding:16px}
+  .group-head .actions{margin-left:0;width:100%}
+  .confirm-section{padding:12px 16px}
+  .confirm-item{padding:12px 8px;margin:0 -8px}
+  .confirm-actions button{width:100%}
+  .modal-backdrop{padding:12px}
+  .modal{max-height:92vh}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;transition-duration:.01ms !important;
+    scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <h1>微信工作助手</h1>
+      <p class="subtitle">待办 · 追踪 · 摘要 · 附件</p>
+    </div>
+    <div id="health" role="status" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="health-text">加载中…</span>
+    </div>
+  </header>
+  <div id="banner" role="alert"></div>
+  <nav role="tablist" aria-label="功能">
+    <button class="active" data-tab="todos" role="tab"
+      aria-selected="true" tabindex="0">待办</button>
+    <button data-tab="confirm" role="tab"
+      aria-selected="false" tabindex="-1">确认</button>
+    <button data-tab="digest" role="tab"
+      aria-selected="false" tabindex="-1">摘要</button>
+    <button data-tab="tracked" role="tab"
+      aria-selected="false" tabindex="-1">追踪</button>
+    <button data-tab="attachments" role="tab"
+      aria-selected="false" tabindex="-1">附件</button>
+    <button data-tab="messages" role="tab"
+      aria-selected="false" tabindex="-1">消息</button>
+  </nav>
+  <main>
+    <section id="tab-todos" class="active">
+      <h2>待办管理</h2>
+      <div class="toolbar">
+        <label class="filter">显示
+          <select id="todo-filter">
+            <option value="open">未完成</option>
+            <option value="done">已完成</option>
+            <option value="all">全部</option>
+          </select>
+        </label>
+        <span class="spacer"></span>
+        <button id="todo-refresh">刷新</button>
+        <button id="todo-new" class="primary">＋ 新增</button>
+      </div>
+      <div id="todo-form-wrap" class="form" hidden>
+        <input type="hidden" id="todo-id">
+        <div class="wide"><label>标题<input id="todo-title"></label></div>
+        <div><label>类别
+          <select id="todo-category">
+            <option>作业</option><option>实验</option><option>考试</option>
+            <option>活动</option><option>讲座</option><option>通知</option>
+            <option>其他</option>
+          </select></label></div>
+        <div><label>截止时间<input id="todo-deadline"
+          placeholder="2026-12-10T23:59:00+08:00"></label></div>
+        <div class="wide"><label>详情<textarea id="todo-detail"></textarea></label></div>
+        <div class="wide form-actions"><button id="todo-save" class="primary">保存</button>
+          <button id="todo-cancel">取消</button></div>
+      </div>
+      <div id="todo-list" class="list"></div>
+    </section>
+    <section id="tab-tracked">
+      <h2>追踪会话</h2>
+      <div class="toolbar">
+        <input id="track-query" placeholder="群名、备注或 username">
+        <button id="track-add" class="primary">添加追踪</button>
+        <button id="track-refresh">刷新</button>
+        <button id="group-new" class="small">＋ 新建分组</button>
+      </div>
+      <div id="track-reply" class="meta"></div>
+      <div id="tracked-groups" class="group-list"></div>
+    </section>
+    <section id="tab-digest">
+      <h2>摘要</h2>
+      <div class="summary-settings">
+        <div class="settings-head">
+          <h3>推送节奏</h3>
+          <p class="hint">数值越小推送越快，但会增加模型调用次数与费用。</p>
+        </div>
+        <div class="settings-row">
+          <label>安静等待（秒）
+            <input id="summary-debounce" type="number" min="0" max="3600"
+              step="1" inputmode="numeric">
+          </label>
+          <label>最短间隔（分钟）
+            <input id="summary-interval" type="number" min="0" max="1440"
+              step="1" inputmode="numeric">
+          </label>
+          <button id="summary-save" class="primary">保存设置</button>
+        </div>
+        <div id="summary-settings-status" class="meta" role="status"
+          aria-live="polite"></div>
+      </div>
+      <div id="pending-hint" class="pending-hint" hidden>
+        <span id="pending-hint-text"></span>
+        <button id="pending-open" class="small ai" type="button">前往确认</button>
+      </div>
+      <h3 class="section-sub">最新摘要</h3>
+      <div class="toolbar"><button id="digest-refresh">刷新</button>
+        <span id="digest-name" class="meta"></span></div>
+      <pre id="digest-content">加载中…</pre>
+    </section>
+    <section id="tab-confirm">
+      <h2>待确认</h2>
+      <div class="confirm-head">
+        <div id="confirm-meta" class="meta">加载中…</div>
+        <span class="spacer"></span>
+        <button id="confirm-select-all" class="small">全选</button>
+        <button id="confirm-clear" class="small">清除</button>
+      </div>
+      <div id="confirm-status" class="notice" role="status"
+        aria-live="polite" hidden></div>
+      <div id="confirm-list" class="list"></div>
+      <div class="confirm-actions">
+        <button id="confirm-submit" class="primary" disabled>确认所选</button>
+      </div>
+    </section>
+    <section id="tab-attachments">
+      <h2>附件与未归档</h2>
+      <div class="toolbar"><button id="missing-refresh">刷新</button>
+        <span id="missing-counts" class="meta"></span></div>
+      <pre id="missing-content">加载中…</pre>
+    </section>
+    <section id="tab-messages">
+      <h2>最近消息</h2>
+      <div class="toolbar">
+        <select id="msg-chat"></select>
+        <label>小时 <input id="msg-hours" value="24" size="4"></label>
+        <label>条数 <input id="msg-limit" value="50" size="4"></label>
+        <button id="msg-load" class="primary">读取</button>
+      </div>
+      <div id="msg-list" class="list"></div>
+    </section>
+  </main>
+</div>
+<script>
+(function(){
+  "use strict";
+  const API = "/api/wechat-control";
+  const $ = (sel) => document.querySelector(sel);
+  const banner = $("#banner");
+  let editingId = null;
+
+  function showError(err){
+    banner.textContent = String(err && err.message ? err.message : err);
+    banner.classList.add("show");
+    setTimeout(() => banner.classList.remove("show"), 6000);
+  }
+
+  function el(tag, props, ...kids){
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(props || {})){
+      if (key === "class") node.className = value;
+      else if (key === "text") node.textContent = value;
+      else if (key.startsWith("on") && typeof value === "function"){
+        node.addEventListener(key.slice(2).toLowerCase(), value);
+      } else if (value !== null && value !== undefined){
+        node.setAttribute(key, String(value));
+      }
+    }
+    for (const kid of kids){
+      node.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    }
+    return node;
+  }
+
+  async function api(op, options){
+    options = options || {};
+    const params = new URLSearchParams(Object.assign({op}, options.params || {}));
+    const init = {method: options.method || "GET", credentials: "same-origin"};
+    if (options.body !== undefined){
+      init.method = "POST";
+      init.headers = {"Content-Type": "application/json"};
+      init.body = JSON.stringify(options.body);
+    }
+    const resp = await fetch(API + "?" + params.toString(), init);
+    let payload = null;
+    try { payload = await resp.json(); } catch (_) {}
+    if (!resp.ok || !payload || !payload.ok){
+      throw new Error((payload && payload.error) || ("HTTP " + resp.status));
+    }
+    return payload.data;
+  }
+
+  async function loadHealth(){
+    const box = $("#health");
+    const text = $("#health-text");
+    try {
+      const d = await api("health");
+      box.classList.toggle("offline", !d.qq_connected);
+      text.textContent =
+        "QQ " + (d.qq_connected ? "在线" : "离线") +
+        " · 待办 " + d.todos.open + " 未完成 / " + d.todos.done + " 已完成" +
+        " · 追踪 " + d.tracked +
+        (d.qq_pending_count ? " · 待确认 " + d.qq_pending_count : "");
+    } catch (err){
+      box.classList.add("offline");
+      text.textContent = "状态获取失败";
+    }
+  }
+
+  function fmtDeadline(item){
+    const raw = item.deadline;
+    if (!raw) return item.deadline_text || "未提及";
+    const date = new Date(raw);
+    if (isNaN(date.getTime())) return raw;
+    try {
+      return new Intl.DateTimeFormat("zh-CN", {
+        month:"long", day:"numeric", hour:"2-digit", minute:"2-digit",
+        hour12:false, timeZone:"Asia/Shanghai",
+      }).format(date);
+    } catch (_){ return raw; }
+  }
+
+  function truncate(text, max){
+    text = String(text || "");
+    return text.length > max ? text.slice(0, max) + "…" : text;
+  }
+
+  let modalRoot = null;
+  let modalDismiss = null;
+  let modalReturnFocus = null;
+  let modalSeq = 0;
+  function closeModal(){
+    const dismiss = modalDismiss;
+    modalDismiss = null;
+    if (modalRoot){ modalRoot.remove(); modalRoot = null; }
+    document.removeEventListener("keydown", onModalKey);
+    if (dismiss) dismiss();
+    const back = modalReturnFocus;
+    modalReturnFocus = null;
+    if (back && document.contains(back) && typeof back.focus === "function"){
+      back.focus();
+    }
+  }
+  function onModalKey(event){
+    if (event.key === "Escape") closeModal();
+  }
+  function trapFocus(event){
+    if (event.key !== "Tab") return;
+    const panel = event.currentTarget;
+    const nodes = Array.from(panel.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    )).filter((node) => !node.disabled && node.offsetParent !== null);
+    if (!nodes.length) return;
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+    if (document.activeElement === panel){
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+      return;
+    }
+    if (event.shiftKey && document.activeElement === first){
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last){
+      event.preventDefault();
+      first.focus();
+    }
+  }
+  function openModal(title, content, actions, options){
+    options = options || {};
+    closeModal();
+    modalReturnFocus = document.activeElement;
+    const backdrop = el("div", {class:"modal-backdrop"});
+    const panel = el("div",
+      {class:"modal" + (options.size === "small" ? " small" : "")});
+    const titleId = "modal-title-" + (++modalSeq);
+    const head = el("div", {class:"modal-head"},
+      el("h3", {id:titleId, text:title}),
+      el("button", {class:"small", text:"✕", "aria-label":"关闭", onclick:closeModal}));
+    const body = el("div", {class:"modal-body"});
+    body.append(content instanceof Node ? content : document.createTextNode(String(content)));
+    panel.append(head, body);
+    if (actions && actions.length){
+      const foot = el("div", {class:"modal-actions"});
+      for (const action of actions) foot.append(action);
+      panel.append(foot);
+    }
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-labelledby", titleId);
+    panel.tabIndex = -1;
+    panel.addEventListener("keydown", trapFocus);
+    backdrop.append(panel);
+    backdrop.addEventListener("click", (event) => {
+      if (event.target === backdrop) closeModal();
+    });
+    document.body.append(backdrop);
+    modalRoot = backdrop;
+    modalDismiss = options.onDismiss || null;
+    document.addEventListener("keydown", onModalKey);
+    requestAnimationFrame(() => {
+      if (typeof panel.focus === "function") panel.focus({preventScroll: true});
+    });
+  }
+
+  function confirmAction(options){
+    options = options || {};
+    return new Promise((resolve) => {
+      let settled = false;
+      const finish = (value) => {
+        if (settled) return;
+        settled = true;
+        resolve(value);
+      };
+      const content = el("div", {class:"confirm"},
+        el("div", {class:"confirm-icon", text:"!"}),
+        el("div", {class:"confirm-body"},
+          el("div", {class:"confirm-title", text:options.title || "请确认"}),
+          el("div", {class:"confirm-text", text:options.message || ""})));
+      const cancel = el("button", {text:"取消", onclick:closeModal});
+      const ok = el("button", {class:"danger-fill", text:options.okText || "确定",
+        onclick:() => { finish(true); closeModal(); }});
+      openModal(options.heading || "请确认", content, [cancel, ok], {
+        size:"small",
+        onDismiss: () => finish(false),
+      });
+    });
+  }
+
+  function detailRow(label, value){
+    if (value === null || value === undefined || value === "") return null;
+    return [
+      el("div", {class:"detail-label", text:label}),
+      el("div", {class:"detail-value", text:String(value)}),
+    ];
+  }
+
+  async function changeStatus(item, done){
+    try {
+      await api(done ? "todo_done" : "todo_reopen", {body:{id:item.id}});
+      closeModal();
+      await loadTodos();
+      await loadHealth();
+    } catch (err){ showError(err); }
+  }
+
+  async function deleteTodo(item){
+    const ok = await confirmAction({
+      heading:"删除待办",
+      title:(item.id || "") + " " + (item.title || "未命名"),
+      message:"删除后将不再出现在待办列表，可从删除记录中恢复。",
+      okText:"删除",
+    });
+    if (!ok) return;
+    try {
+      await api("todo_delete", {body:{id:item.id}});
+      closeModal();
+      await loadTodos();
+      await loadHealth();
+    } catch (err){ showError(err); }
+  }
+
+  function openDetail(item){
+    const done = item.status === "done";
+    const grid = el("div", {class:"detail-grid"});
+    const rows = [
+      ["ID", item.id],
+      ["状态", done ? "已完成" : "未完成"],
+      ["类别", item.category || "其他"],
+      ["标题", item.title || "未命名"],
+      ["截止", item.deadline || "未提及"],
+      ["截止原文", item.deadline_text],
+      ["课程", item.course],
+      ["详情", item.detail],
+      ["下一步", item.action],
+      ["来源", [item.source_chat, item.sender].filter(Boolean).join(" / ")],
+      ["附件", item.attachment_name],
+      ["创建时间", item.created_at],
+      ["更新时间", item.updated_at],
+      ["完成时间", item.done_at],
+      ["完成方式", item.done_by],
+      ["手动编辑", item.manual_edit ? "是" : "否"],
+    ];
+    for (const [label, value] of rows){
+      const pair = detailRow(label, value);
+      if (pair) grid.append(pair[0], pair[1]);
+    }
+    const actions = [];
+    if (!done){
+      actions.push(el("button", {class:"small primary", text:"AI 完成",
+        onclick: () => { closeModal(); openAiModal(item); }}));
+    }
+    actions.push(el("button", {class:"small", text:done ? "恢复" : "完成",
+      onclick: () => changeStatus(item, !done)}));
+    actions.push(el("button", {class:"small", text:"编辑",
+      onclick: () => { closeModal(); openEdit(item); }}));
+    actions.push(el("button", {class:"small danger", text:"删除",
+      onclick: () => deleteTodo(item)}));
+    openModal((item.id || "") + " 待办详情", grid, actions);
+  }
+
+  function openAiModal(item){
+    const note = el("div", {class:"ai-note warn",
+      text:"将调用 DeepSeek 生成执行结果，并把 " + item.id + " 标记为已完成。"});
+    const input = el("textarea",
+      {placeholder:"可选：补充对 AI 的要求，例如“给出提纲”“写成邮件草稿”"});
+    const content = el("div", {},
+      el("div", {class:"meta", text:(item.id || "") + " " + (item.title || "")}),
+      note,
+      input,
+      el("div", {class:"ai-note", text:"执行结果会保存到 data/do/，完成后可在结果弹层查看。"}));
+    const cancel = el("button", {text:"取消", onclick:closeModal});
+    const start = el("button", {class:"primary", text:"开始执行"});
+    start.addEventListener("click", async () => {
+      start.disabled = true;
+      cancel.disabled = true;
+      start.textContent = "AI 处理中…";
+      note.textContent = "正在调用 DeepSeek，可能需要 30–90 秒，请勿关闭页面。";
+      try {
+        const data = await api("todo_do",
+          {body:{id:item.id, instruction:input.value.trim()}});
+        closeModal();
+        showAiResult(data, item);
+        await loadTodos();
+        await loadHealth();
+      } catch (err){
+        start.disabled = false;
+        cancel.disabled = false;
+        start.textContent = "重试";
+        note.textContent = "执行失败：" +
+          (err && err.message ? err.message : err) + "（待办仍为未完成）";
+        showError(err);
+      }
+    });
+    openModal("AI 完成 · " + (item.id || ""), content, [cancel, start]);
+  }
+
+  function showAiResult(data, item){
+    const record = (data && data.item) || item || {};
+    const result = (data && data.message) || "已完成";
+    const content = el("div", {},
+      el("pre", {text:result}),
+      el("div", {class:"ai-note",
+        text:"任务已标记完成，执行结果同时保存在 data/do/ 目录。"}));
+    openModal("AI 执行结果 · " + (record.id || ""), content,
+      [el("button", {class:"primary", text:"知道了", onclick:closeModal})]);
+  }
+
+  async function loadTodos(){
+    const status = $("#todo-filter").value;
+    const box = $("#todo-list");
+    box.setAttribute("aria-busy", "true");
+    try {
+      const items = await api("todos", {params:{status}});
+      box.replaceChildren();
+      if (!items.length){
+        box.append(el("div", {class:"empty", text:"没有待办"}));
+        return;
+      }
+      for (const item of items){
+        const done = item.status === "done";
+        const main = el("div", {class:"item-main clickable", role:"button",
+          tabindex:"0", onclick:() => openDetail(item)},
+          el("div", {},
+            el("span", {class:"title", text:(item.id || "") + " " + (item.title || "未命名")}),
+            done ? el("span", {class:"badge done", text:"已完成"}) : "",
+            el("span", {class:"badge", text:item.category || "其他"}),
+            item.manual_edit ? el("span", {class:"badge source", text:"手动"}) : ""
+          ),
+          el("div", {class:"meta", text:"截止：" + fmtDeadline(item) +
+            (item.source_chat ? "　来源：" + item.source_chat + " / " + (item.sender || "") : "")}),
+          item.detail ? el("div", {class:"meta", text:truncate(item.detail, 90)}) : ""
+        );
+        main.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " "){
+            event.preventDefault();
+            openDetail(item);
+          }
+        });
+        const actions = el("div", {class:"actions"});
+        if (!done){
+          actions.append(el("button", {class:"small ai", text:"AI 完成",
+            onclick:() => openAiModal(item)}));
+        }
+        actions.append(
+          el("button", {class:"small", text:done ? "恢复" : "完成",
+            onclick: async () => {
+              try { await api(done ? "todo_reopen" : "todo_done", {body:{id:item.id}});
+                await loadTodos(); await loadHealth();
+              } catch (err){ showError(err); }
+            }}),
+          el("button", {class:"small", text:"编辑",
+            onclick:() => openEdit(item)}),
+          el("button", {class:"small danger", text:"删除",
+            onclick: () => deleteTodo(item)})
+        );
+        box.append(el("div", {class:"item"}, main, actions));
+      }
+    } catch (err){ showError(err); }
+    finally { box.setAttribute("aria-busy", "false"); }
+  }
+
+  function syncFormToggle(){
+    const button = $("#todo-new");
+    const hidden = $("#todo-form-wrap").hidden;
+    button.textContent = hidden ? "＋ 新增" : "收起表单";
+    button.classList.toggle("primary", hidden);
+  }
+  function openForm(item){
+    editingId = item ? item.id : null;
+    $("#todo-form-wrap").hidden = false;
+    $("#todo-id").value = editingId || "";
+    $("#todo-title").value = item ? (item.title || "") : "";
+    $("#todo-category").value = item && item.category ? item.category : "其他";
+    $("#todo-deadline").value = item ? (item.deadline || item.deadline_text || "") : "";
+    $("#todo-detail").value = item ? (item.detail || "") : "";
+    syncFormToggle();
+    $("#todo-title").focus();
+  }
+  function openEdit(item){ openForm(item); window.scrollTo({top:0, behavior:"smooth"}); }
+  function closeForm(){
+    $("#todo-form-wrap").hidden = true;
+    editingId = null;
+    syncFormToggle();
+  }
+
+  async function saveTodo(){
+    const fields = {
+      title: $("#todo-title").value.trim(),
+      category: $("#todo-category").value,
+      deadline: $("#todo-deadline").value.trim(),
+      detail: $("#todo-detail").value.trim(),
+    };
+    if (!fields.title){ showError("标题不能为空"); return; }
+    try {
+      if (editingId) await api("todo_update", {body:Object.assign({id:editingId}, fields)});
+      else await api("todo_add", {body:fields});
+      closeForm(); await loadTodos(); await loadHealth();
+    } catch (err){ showError(err); }
+  }
+
+  function trackedItemRow(item, groups){
+    const focusText = item.group_id
+      ? ""
+      : (item.entity_focus ? "关注：" + item.entity_focus : "未设置关注点");
+    const main = el("div", {class:"item-main"},
+      el("div", {},
+        el("span", {class:"title", text:item.name || item.username}),
+        el("span", {class:"badge source",
+          text:item.source === "command" ? "命令" : "配置"})
+      ),
+      el("div", {class:"meta", text:item.username || ""}),
+      focusText ? el("div", {class:"meta", text:focusText}) : ""
+    );
+    const actions = el("div", {class:"actions"},
+      el("button", {class:"small", text:"设置",
+        onclick: () => openTrackingModal(item, groups)}),
+      el("button", {class:"small danger", text:"取消追踪",
+        onclick: () => untrackItem(item)})
+    );
+    return el("div", {class:"item"}, main, actions);
+  }
+
+  function groupBlock(group, items, groups){
+    const head = el("div", {class:"group-head"},
+      el("div", {class:"group-title"}, group.name,
+        el("span", {class:"badge", text:items.length + " 个"})),
+      el("div", {class:"meta",
+        text:group.focus ? "关注：" + group.focus : "未设置关注点"}),
+      el("div", {class:"actions"},
+        el("button", {class:"small", text:"编辑",
+          onclick: () => openGroupModal(group)}),
+        el("button", {class:"small danger", text:"删除",
+          onclick: () => deleteGroup(group)}))
+    );
+    const body = el("div", {class:"list"});
+    if (!items.length){
+      body.append(el("div", {class:"group-empty", text:"暂无对象"}));
+    }
+    for (const item of items) body.append(trackedItemRow(item, groups));
+    return el("div", {class:"group-block"}, head, body);
+  }
+
+  function ungroupedBlock(items, groups){
+    const head = el("div", {class:"group-head"},
+      el("div", {class:"group-title"}, "未分组",
+        el("span", {class:"badge", text:items.length + " 个"})),
+      el("div", {class:"meta", text:"每个对象单独设置关注点"})
+    );
+    const body = el("div", {class:"list"});
+    for (const item of items) body.append(trackedItemRow(item, groups));
+    return el("div", {class:"group-block"}, head, body);
+  }
+
+  async function loadTracked(){
+    try {
+      const data = await api("tracking_overview");
+      const groups = data.groups || [];
+      const items = data.items || [];
+      const box = $("#tracked-groups");
+      box.replaceChildren();
+      const grouped = new Map(groups.map((group) => [group.id, []]));
+      const ungrouped = [];
+      for (const item of items){
+        if (item.group_id && grouped.has(item.group_id)){
+          grouped.get(item.group_id).push(item);
+        } else {
+          ungrouped.push(item);
+        }
+      }
+      for (const group of groups){
+        box.append(groupBlock(group, grouped.get(group.id) || [], groups));
+      }
+      if (ungrouped.length) box.append(ungroupedBlock(ungrouped, groups));
+      if (!items.length){
+        box.append(el("div", {class:"empty", text:"没有追踪的会话"}));
+      }
+
+      const select = $("#msg-chat");
+      const current = select.value;
+      select.replaceChildren();
+      for (const item of items){
+        select.append(el("option", {value:item.username,
+          text:(item.name || item.username) + "（" + item.username + "）"}));
+      }
+      if (current) select.value = current;
+      if (!select.value && select.options.length) select.selectedIndex = 0;
+    } catch (err){ showError(err); }
+  }
+
+  function openGroupModal(group){
+    const isEdit = !!group;
+    const nameInput = el("input", {placeholder:"例如：课程群"});
+    nameInput.value = group ? (group.name || "") : "";
+    const focusInput = el("textarea",
+      {placeholder:"例如：只看作业、考试和补测通知"});
+    focusInput.value = group ? (group.focus || "") : "";
+    const content = el("div", {class:"modal-form"},
+      el("label", {}, "分组名称", nameInput),
+      el("label", {}, "关注点（自由文本）", focusInput),
+      el("div", {class:"ai-note",
+        text:"分组内所有会话共用该关注点；未分组对象使用各自关注点。"})
+    );
+    const cancel = el("button", {text:"取消", onclick:closeModal});
+    const save = el("button", {class:"primary",
+      text:isEdit ? "保存" : "创建"});
+    save.addEventListener("click", async () => {
+      const name = nameInput.value.trim();
+      if (!name){ showError("分组名称不能为空"); return; }
+      save.disabled = true;
+      save.textContent = "保存中…";
+      try {
+        if (isEdit){
+          await api("group_update", {body:{id:group.id, name,
+            focus:focusInput.value.trim()}});
+        } else {
+          await api("group_add", {body:{name, focus:focusInput.value.trim()}});
+        }
+        closeModal();
+        await loadTracked();
+      } catch (err){
+        showError(err);
+        save.disabled = false;
+        save.textContent = isEdit ? "保存" : "创建";
+      }
+    });
+    openModal(isEdit ? "编辑分组" : "新建分组", content,
+      [cancel, save], {size:"small"});
+  }
+
+  async function deleteGroup(group){
+    const ok = await confirmAction({
+      heading:"删除分组",
+      title:group.name,
+      message:"组内对象将变为未分组，历史消息、附件和待办保留。",
+      okText:"删除分组",
+    });
+    if (!ok) return;
+    try {
+      await api("group_delete", {body:{id:group.id}});
+      await loadTracked();
+    } catch (err){ showError(err); }
+  }
+
+  function openTrackingModal(item, groups){
+    const select = el("select");
+    select.append(el("option", {value:"", text:"未分组"}));
+    for (const group of groups){
+      select.append(el("option", {value:group.id, text:group.name}));
+    }
+    select.value = item.group_id || "";
+    const focusInput = el("textarea",
+      {placeholder:"例如：只看活动报名和讲座"});
+    focusInput.value = item.entity_focus || "";
+    const note = el("div", {class:"ai-note"});
+    const sync = () => {
+      const grouped = !!select.value;
+      focusInput.disabled = grouped;
+      note.textContent = grouped
+        ? "该对象使用分组的关注点；如需单独关注，请选择未分组或单独建组。"
+        : "该关注点用于这个对象自己的摘要小节。";
+    };
+    select.addEventListener("change", sync);
+    sync();
+    const content = el("div", {class:"modal-form"},
+      el("div", {class:"meta",
+        text:(item.name || item.username) + "（" + item.username + "）"}),
+      el("label", {}, "所属分组", select),
+      el("label", {}, "关注点", focusInput),
+      note
+    );
+    const cancel = el("button", {text:"取消", onclick:closeModal});
+    const save = el("button", {class:"primary", text:"保存"});
+    save.addEventListener("click", async () => {
+      save.disabled = true;
+      save.textContent = "保存中…";
+      try {
+        await api("tracking_update", {body:{
+          username:item.username,
+          group_id:select.value,
+          focus:focusInput.value.trim(),
+        }});
+        closeModal();
+        await loadTracked();
+      } catch (err){
+        showError(err);
+        save.disabled = false;
+        save.textContent = "保存";
+      }
+    });
+    openModal("设置追踪对象", content, [cancel, save], {size:"small"});
+  }
+
+  async function untrackItem(item){
+    const ok = await confirmAction({
+      heading:"停止追踪",
+      title:item.name || item.username || "",
+      message:"停止追踪后不再监听该会话，历史消息、附件和待办保留。",
+      okText:"停止追踪",
+    });
+    if (!ok) return;
+    try {
+      await api("untrack", {body:{query:item.username}});
+      await loadTracked();
+      await loadHealth();
+    } catch (err){ showError(err); }
+  }
+
+  async function addTrack(){
+    const query = $("#track-query").value.trim();
+    if (!query){ showError("请输入群名或 username"); return; }
+    try {
+      const result = await api("track", {body:{query}});
+      $("#track-reply").textContent = result.message || "已添加";
+      $("#track-query").value = "";
+      await loadTracked(); await loadHealth();
+    } catch (err){ showError(err); }
+  }
+
+  async function loadDigest(){
+    try {
+      const d = await api("latest_digest");
+      $("#digest-name").textContent = d.name || "";
+      $("#digest-content").textContent = d.content || "暂无摘要";
+    } catch (err){ showError(err); }
+  }
+
+  async function loadSummarySettings(){
+    try {
+      const d = await api("summary_settings");
+      $("#summary-debounce").value = d.debounce_seconds;
+      $("#summary-interval").value = d.min_interval_minutes;
+      $("#summary-settings-status").textContent =
+        "当前生效：" + d.debounce_seconds + " 秒 / " +
+        d.min_interval_minutes + " 分钟";
+    } catch (err){ showError(err); }
+  }
+
+  async function loadPendingHint(){
+    try {
+      const data = await api("pending_digest");
+      const hint = $("#pending-hint");
+      if (data.status === "pending" && data.count > 0){
+        $("#pending-hint-text").textContent =
+          "有 " + data.count + " 条待确认事项";
+        hint.hidden = false;
+      } else {
+        hint.hidden = true;
+      }
+    } catch (err){
+      $("#pending-hint").hidden = true;
+    }
+  }
+
+  function renderConfirmItem(item){
+    const check = el("input", {type:"checkbox", class:"confirm-check",
+      value:String(item.index)});
+    check.addEventListener("change", updateConfirmSelection);
+    const metaParts = [];
+    const deadline = item.deadline || item.deadline_text;
+    if (deadline) metaParts.push("截止：" + deadline);
+    if (item.source_chat){
+      metaParts.push(item.source_chat +
+        (item.sender ? " / " + item.sender : ""));
+    }
+    const body = el("div", {class:"confirm-item-body"},
+      el("div", {class:"confirm-item-title",
+        text:"#" + item.index + " [" + (item.category || "其他") + "] " +
+          (item.title || "未命名")}),
+      metaParts.length
+        ? el("div", {class:"meta", text:metaParts.join("　")}) : "",
+      item.detail
+        ? el("div", {class:"meta", text:truncate(item.detail, 90)}) : ""
+    );
+    return el("label", {class:"confirm-item"}, check, body);
+  }
+
+  function renderConfirmSection(section){
+    const wrap = el("div", {class:"confirm-section"},
+      el("div", {class:"confirm-section-head"},
+        el("span", {class:"confirm-section-title",
+          text:section.target_name || "未分组"}),
+        el("span", {class:"badge",
+          text:(section.items || []).length + " 条"}))
+    );
+    if (section.focus){
+      wrap.append(el("div", {class:"meta", text:"关注：" + section.focus}));
+    }
+    for (const item of section.items || []){
+      wrap.append(renderConfirmItem(item));
+    }
+    return wrap;
+  }
+
+  function updateConfirmSelection(){
+    const checks = Array.from(document.querySelectorAll(".confirm-check"));
+    const count = checks.filter((check) => check.checked).length;
+    const button = $("#confirm-submit");
+    button.disabled = count === 0;
+    button.textContent = count ? "确认所选（" + count + "）" : "确认所选";
+  }
+
+  function setAllChecks(value){
+    document.querySelectorAll(".confirm-check").forEach((check) => {
+      check.checked = value;
+    });
+    updateConfirmSelection();
+  }
+
+  async function loadPendingConfirm(){
+    const box = $("#confirm-list");
+    const meta = $("#confirm-meta");
+    box.replaceChildren();
+    try {
+      const data = await api("pending_digest");
+      if (data.status !== "pending" || !data.count){
+        meta.textContent = data.status === "expired"
+          ? "摘要已过期" : "当前没有待确认事项";
+        box.append(el("div", {class:"empty", text:"没有待确认事项"}));
+        updateConfirmSelection();
+        return;
+      }
+      const when = data.sent_at
+        ? data.sent_at.slice(0, 16).replace("T", " ") : "";
+      meta.textContent = "待确认 " + data.count + " 条" +
+        (when ? " · 发送于 " + when : "");
+      for (const section of data.sections || []){
+        box.append(renderConfirmSection(section));
+      }
+      updateConfirmSelection();
+    } catch (err){
+      meta.textContent = "加载失败";
+      box.replaceChildren(
+        el("div", {class:"empty", text:"待确认事项加载失败"}));
+      showError(err);
+      updateConfirmSelection();
+    }
+  }
+
+  async function confirmSelected(){
+    const indexes = Array.from(
+      document.querySelectorAll(".confirm-check:checked")
+    ).map((check) => Number(check.value));
+    if (!indexes.length){
+      showError("请选择要确认的事项");
+      return;
+    }
+    const button = $("#confirm-submit");
+    button.disabled = true;
+    button.textContent = "确认中…";
+    try {
+      const result = await api("digest_confirm", {body:{indexes}});
+      const status = $("#confirm-status");
+      status.textContent = result.receipt || "已确认";
+      status.hidden = false;
+      await loadPendingConfirm();
+      await loadPendingHint();
+      await loadHealth();
+    } catch (err){
+      showError(err);
+    } finally {
+      updateConfirmSelection();
+    }
+  }
+
+  async function saveSummarySettings(){
+    const debounceText = $("#summary-debounce").value.trim();
+    const intervalText = $("#summary-interval").value.trim();
+    if (!/^\d+$/.test(debounceText)){
+      showError("安静等待需为 0–3600 的整数秒");
+      return;
+    }
+    if (!/^\d+$/.test(intervalText)){
+      showError("最短间隔需为 0–1440 的整数分钟");
+      return;
+    }
+    const debounce = Number(debounceText);
+    const interval = Number(intervalText);
+    if (debounce < 0 || debounce > 3600){
+      showError("安静等待需为 0–3600 的整数秒");
+      return;
+    }
+    if (interval < 0 || interval > 1440){
+      showError("最短间隔需为 0–1440 的整数分钟");
+      return;
+    }
+    const button = $("#summary-save");
+    button.disabled = true;
+    button.textContent = "保存中…";
+    try {
+      const d = await api("summary_settings", {
+        body:{debounce_seconds:debounce, min_interval_minutes:interval},
+      });
+      $("#summary-debounce").value = d.debounce_seconds;
+      $("#summary-interval").value = d.min_interval_minutes;
+      $("#summary-settings-status").textContent =
+        "已保存：" + d.debounce_seconds + " 秒 / " +
+        d.min_interval_minutes + " 分钟";
+    } catch (err){ showError(err); }
+    finally {
+      button.disabled = false;
+      button.textContent = "保存设置";
+    }
+  }
+
+  async function loadMissing(){
+    try {
+      const d = await api("missing");
+      const counts = d.counts || {};
+      $("#missing-counts").textContent =
+        "已归档 " + (counts.archived || 0) + " · 缺失 " + (counts.missing || 0) +
+        " · 错误 " + (counts.error || 0);
+      $("#missing-content").textContent = d.text || "没有未归档附件";
+    } catch (err){ showError(err); }
+  }
+
+  async function loadMessages(){
+    const chat = $("#msg-chat").value;
+    if (!chat){ showError("请先选择追踪会话"); return; }
+    const hours = $("#msg-hours").value || "24";
+    const limit = $("#msg-limit").value || "50";
+    try {
+      const items = await api("messages", {params:{chat, hours, limit}});
+      const box = $("#msg-list");
+      box.replaceChildren();
+      if (!items.length){
+        box.append(el("div", {class:"empty", text:"没有符合条件的消息"}));
+        return;
+      }
+      for (const msg of items){
+        box.append(el("div", {class:"msg"},
+          el("div", {class:"head", text:(msg.time || "") + " · " + (msg.chat || "") + " / " + (msg.sender || "")}),
+          el("div", {text:msg.display || msg.content || ""})));
+      }
+    } catch (err){ showError(err); }
+  }
+
+  function switchTab(name){
+    document.querySelectorAll("nav button").forEach((btn) => {
+      const active = btn.dataset.tab === name;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+      btn.tabIndex = active ? 0 : -1;
+    });
+    document.querySelectorAll("main section").forEach((section) => {
+      section.classList.toggle("active", section.id === "tab-" + name);
+    });
+    if (name === "todos") loadTodos();
+    if (name === "tracked") loadTracked();
+    if (name === "digest"){
+      loadDigest(); loadSummarySettings(); loadPendingHint();
+    }
+    if (name === "confirm") loadPendingConfirm();
+    if (name === "attachments") loadMissing();
+    if (name === "messages") loadTracked();
+  }
+
+  const tabButtons = Array.from(document.querySelectorAll("nav button"));
+  tabButtons.forEach((btn, index) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    btn.addEventListener("keydown", (event) => {
+      let next = null;
+      if (event.key === "ArrowRight") next = (index + 1) % tabButtons.length;
+      else if (event.key === "ArrowLeft"){
+        next = (index - 1 + tabButtons.length) % tabButtons.length;
+      }
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabButtons.length - 1;
+      if (next === null) return;
+      event.preventDefault();
+      const target = tabButtons[next];
+      target.focus();
+      switchTab(target.dataset.tab);
+    });
+  });
+  $("#todo-refresh").addEventListener("click", loadTodos);
+  $("#todo-filter").addEventListener("change", loadTodos);
+  $("#todo-new").addEventListener("click", () => {
+    if ($("#todo-form-wrap").hidden) openForm(null);
+    else closeForm();
+  });
+  $("#todo-save").addEventListener("click", saveTodo);
+  $("#todo-cancel").addEventListener("click", closeForm);
+  $("#track-add").addEventListener("click", addTrack);
+  $("#track-refresh").addEventListener("click", loadTracked);
+  $("#group-new").addEventListener("click", () => openGroupModal(null));
+  $("#pending-open").addEventListener("click", () => switchTab("confirm"));
+  $("#confirm-select-all").addEventListener("click", () => setAllChecks(true));
+  $("#confirm-clear").addEventListener("click", () => setAllChecks(false));
+  $("#confirm-submit").addEventListener("click", confirmSelected);
+  $("#digest-refresh").addEventListener("click", loadDigest);
+  $("#summary-save").addEventListener("click", saveSummarySettings);
+  ["summary-debounce", "summary-interval"].forEach((id) => {
+    $("#" + id).addEventListener("keydown", (event) => {
+      if (event.key === "Enter") saveSummarySettings();
+    });
+  });
+  $("#missing-refresh").addEventListener("click", loadMissing);
+  $("#msg-load").addEventListener("click", loadMessages);
+
+  loadHealth(); loadTodos(); loadTracked();
+})();
+</script>
+</body>
+</html>

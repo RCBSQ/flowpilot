@@ -1,0 +1,13 @@
+# 将 <PROJECT> 替换为项目绝对路径后再写入 DSH profile。
+- insert:
+    - id: wechat-control
+      name: 'dsh-plugin-wechat-control'
+    - id: mcp-wechat
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: wechat
+        transport: stdio
+        command: "<PROJECT>/.venv/Scripts/python.exe"
+        args:
+          - "<PROJECT>/mcp_server.py"
+        cwd: "<PROJECT>"
