@@ -145,7 +145,8 @@ def make_handler(ctx, token):
             csp = (
                 "default-src 'self'; style-src 'self' 'unsafe-inline'; "
                 "script-src 'self' 'unsafe-inline'; "
-                "frame-ancestors http://127.0.0.1:* http://localhost:*"
+                "frame-ancestors 'self' http://127.0.0.1:* http://localhost:* "
+                "dsh-app: dsh-app://app"
             )
             self._send(200, ui.read_text(encoding="utf-8"), "text/html; charset=utf-8",
                        [("Content-Security-Policy", csp),
