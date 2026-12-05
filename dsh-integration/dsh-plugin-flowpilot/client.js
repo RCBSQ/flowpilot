@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-plugin-wechat-control',
+  id: 'dsh-plugin-flowpilot',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
@@ -113,8 +113,8 @@ window.__ModuleLoader__.load({
           onClick: () => setOpen((value) => !value),
           'aria-expanded': open,
           'aria-haspopup': 'dialog',
-          title: '打开微信工作助手控制台',
-        }, '微信助手'),
+          title: '打开FlowPilot控制台',
+        }, 'FlowPilot'),
         open ? h('div', {
           className: 'dsh-wa-backdrop',
           onClick: (event) => {
@@ -126,7 +126,7 @@ window.__ModuleLoader__.load({
           className: 'dsh-wa-panel',
           role: 'dialog',
           'aria-modal': 'true',
-          'aria-label': '微信工作助手',
+          'aria-label': 'FlowPilot',
           onKeyDown: (event) => {
             if (event.key === 'Tab' && document.activeElement === panelRef.current) {
               event.preventDefault();
@@ -136,7 +136,7 @@ window.__ModuleLoader__.load({
         },
           h('div', { className: 'dsh-wa-bar' },
             h('div', null,
-              h('span', { className: 'dsh-wa-title' }, '微信工作助手'),
+              h('span', { className: 'dsh-wa-title' }, 'FlowPilot'),
               h('span', { className: 'dsh-wa-sub' }, '待办 · 追踪 · 摘要 · 附件')
             ),
             h('button', {
@@ -147,8 +147,8 @@ window.__ModuleLoader__.load({
             }, '✕')
           ),
           h('iframe', {
-            src: '/api/wechat-control?op=ui',
-            title: '微信工作助手控制台',
+            src: '/api/flowpilot?op=ui',
+            title: 'FlowPilot控制台',
             className: 'dsh-wa-frame',
             sandbox: 'allow-scripts allow-same-origin allow-forms allow-modals',
           })
@@ -161,7 +161,7 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.slots.inject('shell.overlay', () => ctx.slots.register({
           name: 'shell.overlay',
-          id: 'wechat-control-overlay',
+          id: 'flowpilot-overlay',
           order: 100,
         }, FloatingAssistant));
       },

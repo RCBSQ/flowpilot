@@ -1,0 +1,11 @@
+- insert:
+    - id: flowpilot-core
+      name: 'dsh-plugin-flowpilot'
+      config:
+        projectRoot: !!js process.env.FLOWPILOT_PROJECT || ""
+        python: !!js process.env.FLOWPILOT_PYTHON || ""
+        port: 8765
+        autoStart: true
+        autoStop: true
+    - id: flowpilot-web
+      name: 'dsh-plugin-flowpilot/web'

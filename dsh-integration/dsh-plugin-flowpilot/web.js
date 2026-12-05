@@ -1,6 +1,6 @@
 import { resolveConfig, readToken, startingPage, errorPage } from './shared.js';
 
-export const name = 'wechat-control-web';
+export const name = 'flowpilot-web';
 export const inject = ['connection'];
 
 const ALLOWED_OPS = new Set([
@@ -50,7 +50,7 @@ function html(body, status = 200) {
 export function apply(ctx, config = {}) {
   const cfg = resolveConfig(config);
   ctx.connection.fetch.register({
-    path: '/api/wechat-control',
+    path: '/api/flowpilot',
     methods: ['GET', 'HEAD', 'POST'],
     requestBody: 'buffered',
     async fetch(request) {
@@ -62,7 +62,7 @@ export function apply(ctx, config = {}) {
       const token = readToken(cfg.tokenFile);
       if (!token) {
         if (op === 'ui') return html(startingPage(cfg));
-        return jsonError(503, '微信助手服务尚未就绪（缺少控制 token）');
+        return jsonError(503, 'FlowPilot服务尚未就绪（缺少控制 token）');
       }
 
       const target = new URL(cfg.controlUrl);
@@ -81,7 +81,7 @@ export function apply(ctx, config = {}) {
         response = await fetch(target, init);
       } catch {
         if (op === 'ui') return html(startingPage(cfg));
-        return jsonError(502, '控制 API 不可达，请确认微信助手服务已启动');
+        return jsonError(502, '控制 API 不可达，请确认FlowPilot服务已启动');
       }
 
       if (op === 'ui' && !response.ok) {

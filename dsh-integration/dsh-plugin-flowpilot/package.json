@@ -1,9 +1,9 @@
 {
-  "name": "dsh-plugin-wechat-control",
-  "version": "0.2.0",
+  "name": "dsh-plugin-flowpilot",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "WeChat assistant for DSH: floating control panel, native tools, auto-managed Python service",
+  "description": "FlowPilot for DSH: floating control panel, native tools, auto-managed Python service",
   "exports": {
     ".": "./index.js",
     "./web": "./web.js",

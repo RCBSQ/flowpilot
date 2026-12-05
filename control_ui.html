@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>微信工作助手</title>
+<title>FlowPilot</title>
 <script>
   if (window.self !== window.top) {
     document.documentElement.classList.add("embedded");
@@ -318,7 +318,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--color-apple-grey
 <div class="shell">
   <header>
     <div class="brand">
-      <h1>微信工作助手</h1>
+      <h1>FlowPilot</h1>
       <p class="subtitle">待办 · 追踪 · 摘要 · 附件</p>
     </div>
     <div id="health" role="status" aria-live="polite">
@@ -450,7 +450,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--color-apple-grey
 <script>
 (function(){
   "use strict";
-  const API = "/api/wechat-control";
+  const API = "/api/flowpilot";
   const $ = (sel) => document.querySelector(sel);
   const banner = $("#banner");
   let editingId = null;

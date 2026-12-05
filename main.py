@@ -18,7 +18,7 @@ from tracking import ChatManager
 from wechat_reader import ReaderError, WeChatReader
 
 FETCH_LIMIT = 300
-log = logging.getLogger("wechat_assistant")
+log = logging.getLogger("flowpilot")
 
 
 def setup_console():
@@ -234,7 +234,7 @@ def main():
     setup_logging()
 
     parser = argparse.ArgumentParser(
-        description="微信工作助手：监听 + 附件归档 + 作业/活动摘要")
+        description="FlowPilot：监听 + 附件归档 + 作业/活动摘要")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--doctor", action="store_true", help="检查微信数据库与白名单")
     group.add_argument("--once", action="store_true", help="读取一轮后退出")

@@ -1,4 +1,4 @@
-# 微信工作助手（wqa）
+# FlowPilot
 
 一个 Windows 上的个人工作流助手：
 
@@ -23,8 +23,8 @@
 ## 一键安装
 
 ```powershell
-git clone https://github.com/RCBSQ/wqa.git
-cd wqa
+git clone https://github.com/RCBSQ/flowpilot.git
+cd flowpilot
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
@@ -38,9 +38,9 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -DshCommand "C:\path\to\d
 
 1. 创建/复用 `.venv` 并安装 `requirements.txt`
 2. 从 `.env.example` 创建 `.env`，交互式填写 DeepSeek/QQ 凭据和监控群
-3. 在 `dsh-integration/dsh-plugin-wechat-control` 执行 `npm pack`
-4. 安装插件到 DSH `web` 与 `headless` profile
-5. 写入 `~/.dsh/wechat-assistant.json`
+3. 在 `dsh-integration/dsh-plugin-flowpilot` 执行 `npm pack`
+4. 安装插件到 DSH `web` 与 `headless` profile（并清理旧的 `dsh-plugin-wechat-control`）
+5. 写入 `~/.dsh/flowpilot.json`
 
 常用参数：
 
@@ -75,19 +75,19 @@ WHITELIST=你的群名,你的联系人
 构建并安装插件：
 
 ```powershell
-cd dsh-integration\dsh-plugin-wechat-control
+cd dsh-integration\dsh-plugin-flowpilot
 npm pack
 
-dsh plugin --profile web add C:\path\to\wqa\dsh-integration\dsh-plugin-wechat-control\dsh-plugin-wechat-control-0.2.0.tgz
-dsh plugin --profile headless add C:\path\to\wqa\dsh-integration\dsh-plugin-wechat-control\dsh-plugin-wechat-control-0.2.0.tgz
+dsh plugin --profile web add C:\path\to\flowpilot\dsh-integration\dsh-plugin-flowpilot\dsh-plugin-flowpilot-0.3.0.tgz
+dsh plugin --profile headless add C:\path\to\flowpilot\dsh-integration\dsh-plugin-flowpilot\dsh-plugin-flowpilot-0.3.0.tgz
 ```
 
-写入 `%USERPROFILE%\.dsh\wechat-assistant.json`：
+写入 `%USERPROFILE%\.dsh\flowpilot.json`：
 
 ```json
 {
-  "projectRoot": "C:/path/to/wqa",
-  "python": "C:/path/to/wqa/.venv/Scripts/python.exe",
+  "projectRoot": "C:/path/to/flowpilot",
+  "python": "C:/path/to/flowpilot/.venv/Scripts/python.exe",
   "port": 8765,
   "autoStart": true,
   "autoStop": true
@@ -96,32 +96,45 @@ dsh plugin --profile headless add C:\path\to\wqa\dsh-integration\dsh-plugin-wech
 
 ## 从 GitHub Release 安装插件
 
-如果已经有 Python 项目，只想安装 DSH 插件，可从 [v0.2.0](https://github.com/RCBSQ/wqa/releases/tag/v0.2.0) 下载：
+如果已经有 Python 项目，只想安装 DSH 插件，可从 [v0.3.0](https://github.com/RCBSQ/flowpilot/releases/tag/v0.3.0) 下载：
 
 ```text
-dsh-plugin-wechat-control-0.2.0.tgz
+dsh-plugin-flowpilot-0.3.0.tgz
 ```
 
 然后：
 
 ```powershell
-dsh plugin --profile web add C:\path\to\dsh-plugin-wechat-control-0.2.0.tgz
-dsh plugin --profile headless add C:\path\to\dsh-plugin-wechat-control-0.2.0.tgz
+dsh plugin --profile web add C:\path\to\dsh-plugin-flowpilot-0.3.0.tgz
+dsh plugin --profile headless add C:\path\to\dsh-plugin-flowpilot-0.3.0.tgz
 ```
 
-仍然需要 `~/.dsh/wechat-assistant.json` 指向 Python 项目和 venv。
+仍然需要 `~/.dsh/flowpilot.json` 指向 Python 项目和 venv。
+
+## 从旧版升级（wqa / 微信助手）
+
+新版插件包名、插件 ID 和 API 路由都已改变。安装新插件前先移除旧包，避免重复注册：
+
+```powershell
+dsh plugin --profile web remove dsh-plugin-wechat-control
+dsh plugin --profile headless remove dsh-plugin-wechat-control
+```
+
+然后把 `%USERPROFILE%\.dsh\wechat-assistant.json` 改名为 `flowpilot.json`（内容不变），或按上面的格式重新写入。`data/` 下的待办、追踪、摘要数据原样保留。
 
 ## 使用
 
-- DSH 里打开「微信助手」悬浮面板
+- DSH 里打开「FlowPilot」悬浮面板
 - 待办页：新增、编辑、详情、AI 完成、删除
 - 确认页：勾选摘要事项后选择性确认
 - 追踪页：分组、关注点、群/联系人管理
 - 摘要页：调整摘要推送节奏
 - QQ 命令：`/todo`、`/done`、`/do`、`/track`、`/确认 1,3`
-- DSH 原生工具：`wechat_health`、`wechat_list_todos`、`wechat_add_todo` 等 13 个
+- DSH 原生工具：`flowpilot_health`、`flowpilot_list_todos`、`flowpilot_add_todo` 等 13 个
 
 插件会自动启动 Python 服务；如果服务已在运行，会复用而不会接管。正常退出 DSH 时，插件会停止它启动的服务；强制结束 DSH 可能留下服务。
+
+QQ 机器人对外显示的昵称在 QQ 开放平台后台设置（例如改为 FlowPilot），不在本项目代码里。
 
 ## 配置参考
 
@@ -137,7 +150,7 @@ dsh plugin --profile headless add C:\path\to\dsh-plugin-wechat-control-0.2.0.tgz
 | `SUMMARY_DEBOUNCE_SECONDS` | 摘要安静等待，默认 30 |
 | `SUMMARY_MIN_INTERVAL_MINUTES` | 摘要最小间隔，默认 2 |
 
-`~/.dsh/wechat-assistant.json`：
+`~/.dsh/flowpilot.json`：
 
 | 字段 | 默认 | 说明 |
 |---|---|---|
@@ -146,6 +159,8 @@ dsh plugin --profile headless add C:\path\to\dsh-plugin-wechat-control-0.2.0.tgz
 | `port` | 8765 | 控制 API 端口 |
 | `autoStart` | true | DSH 启动时自动拉起服务 |
 | `autoStop` | true | DSH 正常退出时停止自己启动的服务 |
+
+也可用环境变量覆盖：`FLOWPILOT_PROJECT`、`FLOWPILOT_PYTHON`、`FLOWPILOT_CONTROL_FILE`、`FLOWPILOT_DSH_CONFIG`、`FLOWPILOT_PORT`。
 
 ## 排错
 
@@ -190,6 +205,16 @@ taskkill /PID <pid> /F
 
 检查 `.env` 的 QQ 凭据、owner openid；首次私聊会自动配对。DeepSeek key 缺失时摘要和自然语言不可用。
 
+**面板打不开或提示 403**
+
+确认没有同时安装旧、新两个插件：
+
+```powershell
+dsh plugin --profile web list
+```
+
+应当只有 `dsh-plugin-flowpilot`。
+
 ## 数据与安全
 
 - `.env`、`data/`、微信数据库副本、日志、token 不会提交到 Git
@@ -201,11 +226,11 @@ taskkill /PID <pid> /F
 ## 卸载
 
 ```powershell
-dsh plugin --profile web remove dsh-plugin-wechat-control
-dsh plugin --profile headless remove dsh-plugin-wechat-control
+dsh plugin --profile web remove dsh-plugin-flowpilot
+dsh plugin --profile headless remove dsh-plugin-flowpilot
 ```
 
-删除 `~/.dsh/wechat-assistant.json`。如需彻底清理，再删除项目中的 `data/` 和 `.venv/`。
+删除 `~/.dsh/flowpilot.json`。如需彻底清理，再删除项目中的 `data/` 和 `.venv/`。
 
 ## 项目结构
 
@@ -215,6 +240,6 @@ summarizer.py          # 分组化摘要
 digest_pending.py      # 摘要编号与选择性确认
 control_api.py         # localhost 控制 API
 control_ui.html        # 控制面板
-dsh-integration/       # DSH 插件源码
+dsh-integration/       # DSH 插件源码（dsh-plugin-flowpilot）
 install.ps1            # 一键安装
 ```

@@ -16,20 +16,20 @@ logging.basicConfig(
     stream=sys.stderr,
     format="%(asctime)s %(levelname)s %(message)s",
 )
-log = logging.getLogger("wechat_mcp")
+log = logging.getLogger("flowpilot_mcp")
 
-mcp = MCPServer("wechat-control", version="0.1.0")
+mcp = MCPServer("flowpilot-control", version="0.1.0")
 
 
 def _token():
     path = Path(config.CONTROL_TOKEN_FILE)
     if not path.exists():
-        raise RuntimeError("控制 token 不存在，请先启动微信工作助手服务")
+        raise RuntimeError("控制 token 不存在，请先启动 FlowPilot 服务")
     return path.read_text(encoding="utf-8").strip()
 
 
 def _request(op, method="GET", params=None, body=None):
-    base = "http://127.0.0.1:%d/api/wechat-control" % config.CONTROL_API_PORT
+    base = "http://127.0.0.1:%d/api/flowpilot" % config.CONTROL_API_PORT
     query = {"op": op}
     query.update(params or {})
     url = base + "?" + urllib.parse.urlencode(query)

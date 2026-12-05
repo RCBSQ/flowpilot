@@ -89,7 +89,7 @@ try {
   $ProjectDir = (Resolve-Path -LiteralPath $ProjectDir).Path
   $MainPy = Join-Path $ProjectDir 'main.py'
   $Requirements = Join-Path $ProjectDir 'requirements.txt'
-  $PluginDir = Join-Path $ProjectDir 'dsh-integration\dsh-plugin-wechat-control'
+  $PluginDir = Join-Path $ProjectDir 'dsh-integration\dsh-plugin-flowpilot'
   if (-not (Test-Path -LiteralPath $MainPy)) { Fail "main.py not found under $ProjectDir" }
   if (-not (Test-Path -LiteralPath $Requirements)) { Fail "requirements.txt not found under $ProjectDir" }
   if (-not (Test-Path -LiteralPath (Join-Path $PluginDir 'package.json'))) {
@@ -100,7 +100,7 @@ try {
     [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
   } catch {}
 
-  Write-Host '== WeChat assistant installer ==' -ForegroundColor Cyan
+  Write-Host '== FlowPilot installer ==' -ForegroundColor Cyan
   Write-Host "Project: $ProjectDir"
 
   # Python / venv
@@ -228,6 +228,10 @@ try {
   }
   Write-Host "DSH: $DshCommand ($DshVersion)"
 
+  # Remove the pre-FlowPilot package name if an older install left it behind
+  & $DshCommand plugin --profile web remove dsh-plugin-wechat-control *> $null
+  & $DshCommand plugin --profile headless remove dsh-plugin-wechat-control *> $null
+
   Write-Host 'Installing DSH plugin (web) ...'
   & $DshCommand plugin --profile web add $Tarball
   if ($LASTEXITCODE -ne 0) { Fail 'dsh plugin add failed for profile web.' }
@@ -240,7 +244,7 @@ try {
   # Local DSH plugin config
   $DshHome = if ($env:DSH_HOME) { $env:DSH_HOME } else { Join-Path $env:USERPROFILE '.dsh' }
   New-Item -ItemType Directory -Force -Path $DshHome | Out-Null
-  $ConfigPath = Join-Path $DshHome 'wechat-assistant.json'
+  $ConfigPath = Join-Path $DshHome 'flowpilot.json'
   $Config = @{}
   if (Test-Path -LiteralPath $ConfigPath) {
     try {

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { defineTool } from '@deepseek-ai/dsh-tools';
 import { controlRequest, resolveConfig, serviceHealth } from './shared.js';
 
-export const name = 'wechat-control-core';
+export const name = 'flowpilot-core';
 export const inject = ['tools', 'subprocess'];
 
 const OUTPUT = {
@@ -48,29 +48,29 @@ function optionalFields(args, keys) {
 
 async function ensureService(ctx, cfg, state, log) {
   if (!cfg.projectRoot) {
-    log.warn('[wechat] 未配置 projectRoot（~/.dsh/wechat-assistant.json 或 WECHAT_PROJECT）');
+    log.warn('[flowpilot] 未配置 projectRoot（~/.dsh/flowpilot.json 或 FLOWPILOT_PROJECT）');
     return false;
   }
   if (!cfg.python || !fs.existsSync(cfg.python)) {
-    log.warn(`[wechat] Python 不可用：${cfg.python || '(未配置)'}`);
+    log.warn(`[flowpilot] Python 不可用：${cfg.python || '(未配置)'}`);
     return false;
   }
   if (!fs.existsSync(path.join(cfg.projectRoot, 'main.py'))) {
-    log.warn(`[wechat] 项目目录缺少 main.py：${cfg.projectRoot}`);
+    log.warn(`[flowpilot] 项目目录缺少 main.py：${cfg.projectRoot}`);
     return false;
   }
 
   if (await serviceHealth(cfg)) {
-    log.info(`[wechat] 复用已运行的服务 http://127.0.0.1:${cfg.port}`);
+    log.info(`[flowpilot] 复用已运行的服务 http://127.0.0.1:${cfg.port}`);
     state.ownsService = false;
     return true;
   }
   if (!cfg.autoStart) {
-    log.warn('[wechat] 服务未运行，且 autoStart=false');
+    log.warn('[flowpilot] 服务未运行，且 autoStart=false');
     return false;
   }
 
-  log.info(`[wechat] 启动助手服务：${cfg.python} main.py --watch (${cfg.projectRoot})`);
+  log.info(`[flowpilot] 启动助手服务：${cfg.python} main.py --watch (${cfg.projectRoot})`);
   try {
     state.child = ctx.subprocess.spawn({
       argv: [cfg.python, 'main.py', '--watch'],
@@ -90,26 +90,26 @@ async function ensureService(ctx, cfg, state, log) {
     state.ownsService = true;
     state.child.done.then(({ exitCode, signal }) => {
       if (!state.disposed) {
-        log.warn(`[wechat] 助手服务已退出 exitCode=${exitCode} signal=${signal || ''}`);
+        log.warn(`[flowpilot] 助手服务已退出 exitCode=${exitCode} signal=${signal || ''}`);
       }
     }).catch((error) => {
-      log.error(`[wechat] 助手服务启动失败：${error && error.message ? error.message : error}`);
+      log.error(`[flowpilot] 助手服务启动失败：${error && error.message ? error.message : error}`);
     });
   } catch (error) {
-    log.error(`[wechat] 无法启动助手服务：${error && error.message ? error.message : error}`);
+    log.error(`[flowpilot] 无法启动助手服务：${error && error.message ? error.message : error}`);
     return false;
   }
 
   const deadline = Date.now() + 45000;
   while (Date.now() < deadline && !state.disposed) {
     if (await serviceHealth(cfg)) {
-      log.info(`[wechat] 助手服务已就绪 http://127.0.0.1:${cfg.port}`);
+      log.info(`[flowpilot] 助手服务已就绪 http://127.0.0.1:${cfg.port}`);
       return true;
     }
     await delay(1000);
   }
   if (!state.disposed) {
-    log.error('[wechat] 助手服务启动超时；请检查微信登录/数据库权限与 data/agent.log');
+    log.error('[flowpilot] 助手服务启动超时；请检查微信登录/数据库权限与 data/agent.log');
   }
   return false;
 }
@@ -138,12 +138,12 @@ export function apply(ctx, config = {}) {
   });
 
   tool(ctx.tools, state, {
-    name: 'wechat_health',
-    description: '查看微信助手服务健康状态：QQ 连接、待办统计、追踪数量。',
+    name: 'flowpilot_health',
+    description: '查看 FlowPilot 服务健康状态：QQ 连接、待办统计、追踪数量。',
     operation: 'health',
   });
   tool(ctx.tools, state, {
-    name: 'wechat_list_todos',
+    name: 'flowpilot_list_todos',
     description: '列出待办。status 可选 open/done/all，默认 open。',
     operation: 'todos',
     parameters: {
@@ -156,7 +156,7 @@ export function apply(ctx, config = {}) {
     params: (args) => ({ status: args.status || 'open' }),
   });
   tool(ctx.tools, state, {
-    name: 'wechat_add_todo',
+    name: 'flowpilot_add_todo',
     description: '新增一条待办。title 必填；deadline 建议绝对 ISO 时间。',
     operation: 'todo_add',
     method: 'POST',
@@ -176,7 +176,7 @@ export function apply(ctx, config = {}) {
     },
   });
   tool(ctx.tools, state, {
-    name: 'wechat_update_todo',
+    name: 'flowpilot_update_todo',
     description: '修改待办字段。只需传要修改的字段。',
     operation: 'todo_update',
     method: 'POST',
@@ -196,7 +196,7 @@ export function apply(ctx, config = {}) {
     },
   });
   tool(ctx.tools, state, {
-    name: 'wechat_delete_todo',
+    name: 'flowpilot_delete_todo',
     description: '删除待办（软删除，可从删除记录恢复）。',
     operation: 'todo_delete',
     method: 'POST',
@@ -204,7 +204,7 @@ export function apply(ctx, config = {}) {
     body: (args) => ({ id: args.id }),
   });
   tool(ctx.tools, state, {
-    name: 'wechat_mark_done',
+    name: 'flowpilot_mark_done',
     description: '把待办标记完成。',
     operation: 'todo_done',
     method: 'POST',
@@ -212,7 +212,7 @@ export function apply(ctx, config = {}) {
     body: (args) => ({ id: args.id }),
   });
   tool(ctx.tools, state, {
-    name: 'wechat_reopen',
+    name: 'flowpilot_reopen',
     description: '把已完成的待办恢复为未完成。',
     operation: 'todo_reopen',
     method: 'POST',
@@ -220,12 +220,12 @@ export function apply(ctx, config = {}) {
     body: (args) => ({ id: args.id }),
   });
   tool(ctx.tools, state, {
-    name: 'wechat_list_tracked_chats',
+    name: 'flowpilot_list_tracked_chats',
     description: '列出当前追踪的会话（微信只读监听范围）。',
     operation: 'tracked',
   });
   tool(ctx.tools, state, {
-    name: 'wechat_track_chat',
+    name: 'flowpilot_track_chat',
     description: '开始追踪一个微信群或联系人（按群名、备注或 username）。',
     operation: 'track',
     method: 'POST',
@@ -233,7 +233,7 @@ export function apply(ctx, config = {}) {
     body: (args) => ({ query: args.query }),
   });
   tool(ctx.tools, state, {
-    name: 'wechat_untrack_chat',
+    name: 'flowpilot_untrack_chat',
     description: '停止追踪一个会话；历史消息、附件和待办保留。',
     operation: 'untrack',
     method: 'POST',
@@ -241,17 +241,17 @@ export function apply(ctx, config = {}) {
     body: (args) => ({ query: args.query }),
   });
   tool(ctx.tools, state, {
-    name: 'wechat_latest_digest',
+    name: 'flowpilot_latest_digest',
     description: '读取最新一次生成的摘要 Markdown。',
     operation: 'latest_digest',
   });
   tool(ctx.tools, state, {
-    name: 'wechat_attachment_missing',
+    name: 'flowpilot_attachment_missing',
     description: '查看未归档附件清单与统计。',
     operation: 'missing',
   });
   tool(ctx.tools, state, {
-    name: 'wechat_recent_messages',
+    name: 'flowpilot_recent_messages',
     description: '读取追踪会话最近消息（hours 默认 24，limit 最大 200）。',
     operation: 'messages',
     parameters: {
@@ -268,7 +268,7 @@ export function apply(ctx, config = {}) {
 
   state.readyPromise = ensureService(ctx, cfg, state, log)
     .catch((error) => {
-      log.error(`[wechat] 服务初始化失败：${error && error.message ? error.message : error}`);
+      log.error(`[flowpilot] 服务初始化失败：${error && error.message ? error.message : error}`);
       return false;
     });
 }

@@ -166,7 +166,7 @@ def make_handler(ctx, token):
             if parsed.path == "/ui":
                 self._serve_ui(query)
                 return
-            if parsed.path != "/api/wechat-control":
+            if parsed.path != "/api/flowpilot":
                 self._send_json(404, _error(404, "未找到"))
                 return
             if not self._authorized():
@@ -196,7 +196,7 @@ def make_handler(ctx, token):
                 return
             parsed = urlparse(self.path)
             query = parse_qs(parsed.query)
-            if parsed.path != "/api/wechat-control":
+            if parsed.path != "/api/flowpilot":
                 self._send_json(404, _error(404, "未找到"))
                 return
             if not self._authorized():
